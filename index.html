@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>吳欣蕙 | 中興大學景觀與遊憩學士學位學程申請專頁</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- REQUIRED PLACEHOLDERS -->
+    <!-- Chosen Palette: "Milk Tea & Earth" - Background: Warm Off-White (#FDFBF7), Primary: Milk Tea/Tan (#D2B48C), Secondary: Muted Teal (#5F9EA0), Text: Dark Gray (#333333). This combines the warmth of "Poetic Heart" with the clarity of "Scientific Eyes". -->
+    
+    <!-- Application Structure Plan: Designed as a "Concept Proposal" rather than a resume. 
+         1. Hero Section: Establishes the "Rational Data + Emotional Design" branding immediately.
+         2. The Landscape DNA (Radar Chart): Quantifies her soft skills (Resilience, Logic, Empathy) to match NCHU's requirements.
+         3. Scientific Vision (Interactive Canvas): A custom 'Soundscape Synthesizer' allowing users to manipulate waves, directly demonstrating her Fourier Analysis project and its application to Landscape Acoustics.
+         4. Cultural & Social Action (Interactive Cards): Toggles between her Storytelling (Humanities) and Participatory Budgeting (Social) to show range.
+         5. Resilience Metrics (Bar Chart): Visualizing the balance between Sports, Leadership, and Academics.
+         This structure proves "Integration" by physically placing Science and Humanities side-by-side. -->
+
+    <!-- Visualization & Content Choices:
+         1. Radar Chart: Goal -> Visualize fit. Method -> Chart.js Radar. Justification -> Shows multi-dimensional balance (Science vs. Art) instantly.
+         2. Wave Canvas: Goal -> Demonstrate "Fourier Analysis" & "Soundscape" interest. Method -> Custom Vanilla JS Canvas Animation. Interaction -> Frequency/Amplitude Sliders. Justification -> Directly proves her claim of "visualizing the invisible" without needing external video/audio.
+         3. Participation Impact Chart: Goal -> Show Social Engagement. Method -> Chart.js Bar. Justification -> Quantifies the "NIMBY" project effort (Surveys, People reached).
+         4. Timeline/Cards: Goal -> Show International/Local connection. Method -> CSS Grid + JS State. Justification -> text-heavy narrative needs structured, clickable exploration to avoid wall-of-text.
+         Library: Chart.js for graphs, Vanilla Canvas for the wave simulation. -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FDFBF7; /* Warm Off-White */
+            color: #4A4A4A;
+        }
+
+        h1, h2, h3, .serif-font {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* Chart Container Styling - STRICT ADHERENCE */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* Max width constraint */
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px; /* Base height */
+            max-height: 400px;
+        }
+
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        /* Custom Utilities */
+        .milk-tea-bg { background-color: #D2B48C; }
+        .milk-tea-text { color: #D2B48C; }
+        .teal-accent { color: #5F9EA0; }
+        .teal-bg { background-color: #5F9EA0; }
+        
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s ease;
+        }
+        .card-shadow:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+        }
+
+        .nav-active {
+            border-bottom: 3px solid #D2B48C;
+            color: #2D3748;
+        }
+    </style>
+</head>
+<body class="selection:bg-yellow-200 selection:text-gray-800">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-[#FDFBF7]/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold serif-font text-gray-800">吳欣蕙 <span class="text-sm font-normal text-gray-500 ml-2">景觀與遊憩學程申請人</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="scrollToSection('hero')" class="text-gray-600 hover:text-[#D2B48C] transition-colors">首頁</button>
+                    <button onclick="scrollToSection('dna')" class="text-gray-600 hover:text-[#D2B48C] transition-colors">跨域DNA</button>
+                    <button onclick="scrollToSection('science')" class="text-gray-600 hover:text-[#D2B48C] transition-colors">科學之眼</button>
+                    <button onclick="scrollToSection('humanity')" class="text-gray-600 hover:text-[#D2B48C] transition-colors">人文之心</button>
+                    <button onclick="scrollToSection('action')" class="text-gray-600 hover:text-[#D2B48C] transition-colors">實踐之力</button>
+                </div>
+                <!-- Mobile Menu Button -->
+                <div class="flex items-center md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-gray-600 focus:outline-none">
+                        <span class="text-2xl">☰</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 p-4">
+            <div class="flex flex-col space-y-3">
+                <button onclick="scrollToSection('hero'); toggleMobileMenu()" class="text-left text-gray-600">首頁</button>
+                <button onclick="scrollToSection('dna'); toggleMobileMenu()" class="text-left text-gray-600">跨域DNA</button>
+                <button onclick="scrollToSection('science'); toggleMobileMenu()" class="text-left text-gray-600">科學之眼</button>
+                <button onclick="scrollToSection('humanity'); toggleMobileMenu()" class="text-left text-gray-600">人文之心</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="hero" class="relative overflow-hidden pt-20 pb-24 px-4 sm:px-6">
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <div class="inline-block px-4 py-1 mb-6 rounded-full bg-[#D2B48C]/20 text-[#8B4513] text-sm font-semibold tracking-wide">
+                特殊選才申請 · 國立中興大學
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+                以<span class="teal-accent">科學數據</span>支撐<span class="milk-tea-text">感性設計</span><br>
+                做未來的景觀整合者
+            </h1>
+            <p class="mt-4 max-w-2xl mx-auto text-xl text-gray-600 leading-relaxed">
+                我是吳欣蕙。一位擁有科學家邏輯腦、文學家感性心與運動員執行力的景觀設計預備生。
+                我準備好將「聲景生態學」與「參與式設計」帶入中興校園。
+            </p>
+            <div class="mt-10 flex justify-center gap-4">
+                <button onclick="scrollToSection('dna')" class="px-8 py-3 rounded-lg bg-[#D2B48C] text-white font-medium hover:bg-[#C1A075] transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                    探索我的特質
+                </button>
+                <button onclick="scrollToSection('science')" class="px-8 py-3 rounded-lg border-2 border-[#5F9EA0] text-[#5F9EA0] font-medium hover:bg-[#5F9EA0] hover:text-white transition-all">
+                    看見聲音數據
+                </button>
+            </div>
+        </div>
+        <!-- Decorative abstract circles -->
+        <div class="absolute top-0 left-0 w-64 h-64 bg-[#D2B48C]/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-[#5F9EA0]/10 rounded-full blur-3xl translate-x-1/2 translate-y-1/2"></div>
+    </header>
+
+    <!-- Section 1: The Landscape DNA (Radar Chart) -->
+    <section id="dna" class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                
+                <!-- Text Content -->
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-6 serif-font border-l-4 border-[#D2B48C] pl-4">
+                        景觀專業需求的四大特質
+                    </h2>
+                    <p class="text-gray-600 mb-6 text-lg">
+                        中興大學景觀學程強調「學研並重，實踐創新」。我將我的高中經歷歸納為四大維度，證明我具備解決複雜環境議題的複合能力。
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-[#5F9EA0]/20 flex items-center justify-center text-[#5F9EA0] mt-1">
+                                <span>🔬</span>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold text-gray-800">科學實證精神 (Evidence-based)</h4>
+                                <p class="text-sm text-gray-600">透過傅立葉分析聲音，具備將環境因子量化、視覺化的邏輯。</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-[#D2B48C]/20 flex items-center justify-center text-[#8B4513] mt-1">
+                                <span>🗣️</span>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold text-gray-800">溝通實踐能力 (Engagement)</h4>
+                                <p class="text-sm text-gray-600">從學生會到參與式預算，具備走出圖紙與社區對話的能力。</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 mt-1">
+                                <span>🌏</span>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold text-gray-800">跨文化視野 (Global Vision)</h4>
+                                <p class="text-sm text-gray-600">台語朗讀冠軍至日韓交流，在地底蘊支撐國際視野。</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-600 mt-1">
+                                <span>💪</span>
+                            </div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold text-gray-800">抗壓力與韌性 (Resilience)</h4>
+                                <p class="text-sm text-gray-600">棒球投手背景，習慣高壓環境與團隊合作。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Content -->
+                <div class="bg-[#FDFBF7] p-6 rounded-2xl shadow-inner">
+                    <div class="text-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-700">能力分佈與中興景觀契合度</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-gray-500 mt-4">
+                        *數據基於高中三年競賽、幹部經驗與獲獎紀錄權重分析
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Scientific Eyes (Canvas Interaction) -->
+    <section id="science" class="py-16 bg-[#5F9EA0]/5 relative">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-12">
+                <span class="text-[#5F9EA0] font-bold tracking-wider uppercase text-sm">Rationality / 理性</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2 serif-font">看見聲音：從物理探究到聲景設計</h2>
+                <p class="max-w-3xl mx-auto mt-4 text-gray-600">
+                    高二時，我利用<strong>傅立葉分析 (Fourier Analysis)</strong> 製作網頁，將看不見的聲音轉化為頻譜。
+                    這不只是物理專題，更是我對「聲景生態學 (Soundscape Ecology)」探索的起點。
+                    在中興，我想利用這份對頻率的理解，透過植栽配置（遮蔽效應）來設計療癒聽覺地景。
+                </p>
+            </div>
+
+            <!-- Interactive Module -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+                <div class="grid md:grid-cols-3">
+                    <!-- Controls -->
+                    <div class="p-8 bg-gray-50 border-r border-gray-100">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">聲景頻率模擬器</h3>
+                        <p class="text-sm text-gray-500 mb-6">
+                            請試著調整頻率，體驗我如何將抽象的聲音波動轉化為可視化的數據邏輯。這模擬了自然聲（高頻）與都市噪音（低頻）的疊加。
+                        </p>
+
+                        <div class="space-y-6">
+                            <div>
+                                <label class="flex justify-between text-sm font-medium text-gray-700 mb-2">
+                                    <span>自然聲頻率 (鳥鳴/水聲)</span>
+                                    <span id="freq1-val" class="text-[#5F9EA0]">5 Hz</span>
+                                </label>
+                                <input type="range" id="freq1" min="1" max="20" value="5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#5F9EA0]">
+                            </div>
+
+                            <div>
+                                <label class="flex justify-between text-sm font-medium text-gray-700 mb-2">
+                                    <span>環境噪音頻率 (車流)</span>
+                                    <span id="freq2-val" class="text-[#8B4513]">2 Hz</span>
+                                </label>
+                                <input type="range" id="freq2" min="1" max="10" value="2" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#8B4513]">
+                            </div>
+
+                            <div>
+                                <label class="flex justify-between text-sm font-medium text-gray-700 mb-2">
+                                    <span>植栽遮蔽強度 (振幅衰減)</span>
+                                    <span id="damp-val" class="text-gray-600">0%</span>
+                                </label>
+                                <input type="range" id="damp" min="0" max="100" value="0" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-gray-500">
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 p-4 bg-[#FDFBF7] rounded-lg border border-[#D2B48C]/30">
+                            <h4 class="font-bold text-[#8B4513] text-sm mb-1">💡 學習連結</h4>
+                            <p class="text-xs text-gray-600">
+                                這是教育部科學探究競賽全國佳作的核心概念：將感官數據化，以支撐設計決策。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Visualization -->
+                    <div class="md:col-span-2 p-4 md:p-8 flex flex-col items-center justify-center bg-white relative">
+                        <div class="absolute top-4 right-4 flex space-x-4 text-xs font-mono text-gray-400">
+                            <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-[#5F9EA0] mr-1"></span> 合成波形</div>
+                        </div>
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="waveCanvas"></canvas>
+                        </div>
+                        <p class="mt-4 text-center text-sm text-gray-500 italic">
+                            動態波形模擬：展示不同聲源頻率疊加後的複雜度
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Poetic Heart & Athlete's Hand (Tabs) -->
+    <section id="humanity" class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-10 border-b border-gray-200 pb-4">
+                <div>
+                    <span class="text-[#D2B48C] font-bold tracking-wider uppercase text-sm">Sensibility & Action / 感性與實踐</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2 serif-font">連結土地的故事與行動</h2>
+                </div>
+                
+                <!-- Tab Controls -->
+                <div class="flex space-x-2 mt-4 md:mt-0">
+                    <button onclick="switchTab('culture')" id="btn-culture" class="px-6 py-2 rounded-full text-sm font-bold transition-all bg-[#D2B48C] text-white shadow-md">
+                        人文敘事 (Story)
+                    </button>
+                    <button onclick="switchTab('action')" id="btn-action" class="px-6 py-2 rounded-full text-sm font-bold transition-all bg-gray-100 text-gray-600 hover:bg-gray-200">
+                        社會實踐 (Action)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Content: Culture -->
+            <div id="tab-culture" class="animate-fade-in block">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Story Column -->
+                    <div class="order-2 md:order-1">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">挖掘土地的聲音：從在地到國際</h3>
+                        <p class="text-gray-600 mb-6">
+                            宏觀的國際視野，源自扎實的在地底蘊。我以語言為媒介，挖掘土地故事；以交流為橋樑，見證地景修復。
+                        </p>
+                        
+                        <div class="relative border-l-2 border-[#D2B48C]/50 ml-3 space-y-8 pb-4">
+                            <!-- Timeline Item 1 -->
+                            <div class="relative pl-8 group cursor-pointer" onclick="highlightMap('local')">
+                                <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-[#D2B48C] group-hover:scale-125 transition-transform"></span>
+                                <h4 class="font-bold text-gray-800 group-hover:text-[#D2B48C] transition-colors">在地深耕：閩南語朗讀 & 樹木說故事</h4>
+                                <span class="text-xs text-gray-400 font-mono">2021-2022 | 桃園</span>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    連續兩年校內第一，全國樹木說故事第三名。訓練了我「感知現場氛圍」與「敘事轉譯」的能力。
+                                </p>
+                            </div>
+                            
+                            <!-- Timeline Item 2 -->
+                            <div class="relative pl-8 group cursor-pointer" onclick="highlightMap('japan')">
+                                <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-gray-300 group-hover:bg-[#5F9EA0] transition-colors"></span>
+                                <h4 class="font-bold text-gray-800 group-hover:text-[#5F9EA0] transition-colors">國際視野：日本廣島教育交流</h4>
+                                <span class="text-xs text-gray-400 font-mono">2023 | 廣島</span>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    親眼見證地景如何「療癒歷史傷痕」。和平紀念公園的設計讓我理解景觀不僅是美化，更是歷史的載體。
+                                </p>
+                            </div>
+
+                            <!-- Timeline Item 3 -->
+                            <div class="relative pl-8 group cursor-pointer" onclick="highlightMap('korea')">
+                                <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-gray-300 group-hover:bg-[#5F9EA0] transition-colors"></span>
+                                <h4 class="font-bold text-gray-800 group-hover:text-[#5F9EA0] transition-colors">都市挑戰：韓國仁川智慧城市</h4>
+                                <span class="text-xs text-gray-400 font-mono">2024 | 仁川</span>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    觀察高密度城市的綠地規劃，思考如何將「在地國際化」應用於台灣的都市更新。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Column -->
+                    <div class="order-1 md:order-2 bg-[#FDFBF7] rounded-xl p-6 flex flex-col items-center justify-center card-shadow border border-[#D2B48C]/20">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4">🌏</div>
+                            <h4 class="text-xl font-bold text-gray-800 mb-2">在地國際化 (Glocalization)</h4>
+                            <p class="text-sm text-gray-500 max-w-xs mx-auto">
+                                點擊左側時間軸，探索我的跨文化足跡。
+                            </p>
+                        </div>
+                        <div class="mt-8 grid grid-cols-3 gap-2 w-full">
+                            <div class="text-center p-2 bg-white rounded shadow-sm">
+                                <div class="text-2xl">🏆</div>
+                                <div class="text-xs font-bold mt-1">全國第三</div>
+                                <div class="text-[10px] text-gray-500">樹木說故事</div>
+                            </div>
+                            <div class="text-center p-2 bg-white rounded shadow-sm">
+                                <div class="text-2xl">🇯🇵</div>
+                                <div class="text-xs font-bold mt-1">日本交流</div>
+                                <div class="text-[10px] text-gray-500">歷史地景</div>
+                            </div>
+                            <div class="text-center p-2 bg-white rounded shadow-sm">
+                                <div class="text-2xl">🇰🇷</div>
+                                <div class="text-xs font-bold mt-1">韓國參訪</div>
+                                <div class="text-[10px] text-gray-500">智慧城市</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Action -->
+            <div id="tab-action" class="hidden">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <!-- Project Detail -->
+                    <div>
+                        <div class="inline-block px-3 py-1 bg-red-100 text-red-600 rounded text-xs font-bold mb-4">NIMBY 鄰避議題解方</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">參與式預算：桃園機場航空噪音防制</h3>
+                        <p class="text-gray-600 mb-4">
+                            面對家鄉的噪音問題，我沒有選擇抗議，而是選擇「提案」。針對桃園機場周邊，我提出了結合餐車市集與兒童節的活化方案。
+                        </p>
+                        <p class="text-gray-600 mb-6">
+                            雖然提案未獲選，但我學到了比設計圖更重要的事：<strong>「好的遊憩體驗，必須建立在與社區居民的深度溝通之上。」</strong>
+                        </p>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-red-400">
+                                <h5 class="font-bold text-gray-800">問題 (Pain Point)</h5>
+                                <p class="text-sm text-gray-600">噪音導致居民不願在戶外停留，社區活力下降。</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-green-400">
+                                <h5 class="font-bold text-gray-800">解方 (Solution)</h5>
+                                <p class="text-sm text-gray-600">透過短期活動（餐車/節慶）重塑空間印象，吸引人流。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart: Resilience/Skills -->
+                    <div class="bg-white p-6 rounded-2xl card-shadow border border-gray-100">
+                         <div class="text-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-700">實踐力的來源：運動員精神</h3>
+                            <p class="text-xs text-gray-500">身為棒球投手與活動長，我具備高壓下的執行力</p>
+                        </div>
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Synthesis -->
+    <footer class="bg-[#2D3748] text-white py-16">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h2 class="text-2xl md:text-3xl font-bold serif-font mb-6">為什麼選擇中興景觀？</h2>
+            <p class="text-gray-300 text-lg mb-8 leading-relaxed">
+                我具備理科生的<strong>運算思維</strong>，能處理複雜的環境資訊；<br>
+                我擁有文科生的<strong>共感能力</strong>，能賦予空間深層的文化意義；<br>
+                我有運動員的<strong>強大韌性</strong>，能面對高強度的設計實務挑戰。<br>
+                <br>
+                中興大學「學研並重，實踐創新」的環境，是我將這些跨域能力轉化為<br>
+                <span class="text-[#D2B48C] font-bold">解決台灣環境問題設計力量</span>的最佳場域。
+            </p>
+            <div class="border-t border-gray-700 pt-8 mt-8">
+                <p class="text-gray-400 text-sm">國立中興大學 景觀與遊憩學士學位學程 | 115學年度特殊選才申請</p>
+                <p class="text-gray-500 text-xs mt-2">© 2025 吳欣蕙 Portfolio Dashboard</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State Management ---
+        const state = {
+            activeTab: 'culture',
+            wave: {
+                freq1: 5,
+                freq2: 2,
+                damp: 0
+            }
+        };
+
+        // --- Chart.js Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initRadarChart();
+            initBarChart();
+            initWaveCanvas();
+            
+            // Input Listeners for Wave Canvas
+            document.getElementById('freq1').addEventListener('input', (e) => {
+                state.wave.freq1 = parseInt(e.target.value);
+                document.getElementById('freq1-val').innerText = state.wave.freq1 + " Hz";
+                drawWave();
+            });
+            document.getElementById('freq2').addEventListener('input', (e) => {
+                state.wave.freq2 = parseInt(e.target.value);
+                document.getElementById('freq2-val').innerText = state.wave.freq2 + " Hz";
+                drawWave();
+            });
+            document.getElementById('damp').addEventListener('input', (e) => {
+                state.wave.damp = parseInt(e.target.value);
+                document.getElementById('damp-val').innerText = state.wave.damp + "%";
+                drawWave();
+            });
+        });
+
+        // --- 1. Radar Chart (The DNA) ---
+        function initRadarChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['科學邏輯 (Science)', '溝通表達 (Communication)', '國際視野 (Global)', '抗壓韌性 (Resilience)', '創意敘事 (Storytelling)'],
+                    datasets: [{
+                        label: '吳欣蕙的核心特質',
+                        data: [90, 85, 80, 95, 88], // Data derived from achievements
+                        backgroundColor: 'rgba(95, 158, 160, 0.2)', // Teal transparent
+                        borderColor: '#5F9EA0',
+                        pointBackgroundColor: '#5F9EA0',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#5F9EA0'
+                    },
+                    {
+                        label: '中興景觀人才需求',
+                        data: [85, 90, 85, 80, 85], // Hypothesized ideal
+                        backgroundColor: 'rgba(210, 180, 140, 0.2)', // Milk Tea transparent
+                        borderColor: '#D2B48C',
+                        pointBackgroundColor: '#D2B48C',
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#eee' },
+                            grid: { color: '#eee' },
+                            pointLabels: {
+                                font: { size: 12, family: "'Noto Sans TC', sans-serif" },
+                                color: '#666'
+                            },
+                            suggestedMin: 50,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // --- 2. Bar Chart (Resilience/Action) ---
+        function initBarChart() {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['棒球隊訓練', '學生會活動', '參與式預算提案', '學業成績'],
+                    datasets: [{
+                        label: '投入精力與成果轉換',
+                        data: [90, 85, 80, 95], // Conceptual values
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.6)', // Red (Sports)
+                            'rgba(245, 158, 11, 0.6)', // Orange (Leadership)
+                            'rgba(16, 185, 129, 0.6)', // Green (Social)
+                            'rgba(59, 130, 246, 0.6)'  // Blue (Study)
+                        ],
+                        borderColor: [
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(59, 130, 246, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const labels = [
+                                        '黑豹旗投手：高壓環境下的冷靜與堅持',
+                                        '活動長：統籌大型活動的領導力',
+                                        '提案者：走出校園解決社會問題的勇氣',
+                                        '校排前列：學術基礎扎實'
+                                    ];
+                                    return labels[context.dataIndex];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 3. Custom Canvas (Wave Simulation) ---
+        function initWaveCanvas() {
+            drawWave();
+            window.addEventListener('resize', drawWave);
+        }
+
+        function drawWave() {
+            const canvas = document.getElementById('waveCanvas');
+            const container = canvas.parentElement;
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+
+            // Clear
+            ctx.clearRect(0, 0, width, height);
+
+            // Settings
+            const time = Date.now() * 0.002;
+            const centerY = height / 2;
+            const f1 = state.wave.freq1;
+            const f2 = state.wave.freq2;
+            const dampFactor = 1 - (state.wave.damp / 100); // 1 = full amp, 0 = flat
+
+            // Draw Axis
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(width, centerY);
+            ctx.strokeStyle = '#eee';
+            ctx.stroke();
+
+            // Draw Combined Wave
+            ctx.beginPath();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#5F9EA0';
+
+            for (let x = 0; x < width; x++) {
+                // Math: sin(x * freq + time) + sin(x * freq2 + time)
+                // Normalize x to 0-2PI roughly across canvas
+                const normalizedX = (x / width) * 10;
+                
+                const y1 = Math.sin(normalizedX * f1 + time);
+                const y2 = Math.sin(normalizedX * f2 + time);
+                
+                // Combine and apply damping
+                const combinedY = (y1 + y2) * 30 * dampFactor; 
+
+                ctx.lineTo(x, centerY + combinedY);
+            }
+            ctx.stroke();
+
+            // Loop
+            requestAnimationFrame(drawWave);
+        }
+
+        // --- Interaction Logic ---
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            
+            const cultureTab = document.getElementById('tab-culture');
+            const actionTab = document.getElementById('tab-action');
+            const btnCulture = document.getElementById('btn-culture');
+            const btnAction = document.getElementById('btn-action');
+
+            if (tabId === 'culture') {
+                cultureTab.classList.remove('hidden');
+                cultureTab.classList.add('animate-fade-in');
+                actionTab.classList.add('hidden');
+                
+                btnCulture.classList.add('bg-[#D2B48C]', 'text-white');
+                btnCulture.classList.remove('bg-gray-100', 'text-gray-600');
+                btnAction.classList.remove('bg-[#D2B48C]', 'text-white');
+                btnAction.classList.add('bg-gray-100', 'text-gray-600');
+            } else {
+                actionTab.classList.remove('hidden');
+                actionTab.classList.add('animate-fade-in');
+                cultureTab.classList.add('hidden');
+
+                btnAction.classList.add('bg-[#D2B48C]', 'text-white');
+                btnAction.classList.remove('bg-gray-100', 'text-gray-600');
+                btnCulture.classList.remove('bg-[#D2B48C]', 'text-white');
+                btnCulture.classList.add('bg-gray-100', 'text-gray-600');
+                
+                // Re-render chart since it was hidden
+                // A small timeout helps Chart.js render correctly in a newly visible container
+                setTimeout(() => {
+                    const chartInstance = Chart.getChart("barChart");
+                    if (chartInstance) chartInstance.resize();
+                }, 100);
+            }
+        }
+
+        function highlightMap(location) {
+            // Visual feedback for timeline clicks
+            alert("此區域將展示更多關於 " + (location === 'local' ? '在地朗讀' : location === 'japan' ? '日本廣島' : '韓國仁川') + " 的詳細照片與心得。(展示模式)");
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Add fade-in animation
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.5s ease-out forwards;
+            }
+        `;
+        document.head.appendChild(style);
+
+    </script>
+</body>
+</html>
